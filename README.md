@@ -47,7 +47,7 @@ Because a majority-class ("Always Slight") baseline reaches **77.50% accuracy** 
 ### 3. Feature Engineering & Model Training
 * **Leakage Prevention:** Strictly excluded `number_of_casualties` (post-crash outcome), `police_force`, IDs, and raw date strings; performed stratified **80/20 train/test split** ($415,992 / 103,999$, `random_state=42`) *before* fitting any scalers or encoders.
 * **25 Engineered Inputs:** Kinetic energy proxy $(\text{speed\_limit}/10)^2$, cyclical $\sin/\cos$ hour and month encodings, behavioral flags (`is_rush_hour`, `is_night_risk`, `is_weekend_night`, `single_vehicle_crash`), interactions (`speed_x_rural`, `high_speed_unlit`), coordinates, and one-hot encoded road/weather/lighting categories.
-* **Trained Models:** Majority Baseline, Class-Balanced Logistic Regression, Class-Balanced Decision Tree, Balanced-Subsample Random Forest, and Sample-Weighted XGBoost, plus an out-of-time **2023 chronological holdout** check (macro F1 **0.365**, confirming no temporal drift).
+* **Trained Models:** Majority Baseline, Class-Balanced Logistic Regression, Class-Balanced Decision Tree, Balanced-Subsample Random Forest, and Sample-Weighted XGBoost, plus an out-of-time **2023 chronological holdout** check (macro F1 **0.365**, a limited check of out-of-time performance, not proof of absence of drift).
 
 ### 4. Evaluation, Imbalance Experiments & Explainability
 * **Pre-registered Selection Rule:** Maximize **Macro F1** on an inner validation split subject to guard rails (**Fatal recall ≥ 0.50** and **Serious recall ≥ 0.30**).
@@ -121,6 +121,9 @@ streamlit run app/streamlit_app.py
 ```
 
 ### 3. Run Inference on New Collision Records in Python
+
+From the repository root, run `python -m examples.predict_example` for a synthetic input example. Run `python -m pytest tests -q` for feature-engineering checks. Serialized pipelines are sensitive to library versions; use the training environment's scikit-learn/joblib versions if loading raises a compatibility warning. Only load trusted serialized files.
+
 ```python
 from src.features import load_pipeline
 
